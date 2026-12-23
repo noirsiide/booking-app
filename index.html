@@ -1,1 +1,253 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="دفتر رزرو" />
+  <title>دفتر رزرو اتاق‌ها</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --border: #e2e8f0;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, Vazirmatn, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea, button {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px;
+    }
+    button { cursor: pointer; background: var(--primary); color: #fff; border: none; font-weight: bold; }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #334155; }
+    button.danger { background: var(--danger); width: auto; padding: 6px 10px; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .actions button { width: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; vertical-align: top; }
+    th { background: #f8fafc; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat strong { display: block; font-size: 18px; color: var(--primary); margin-top: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .toolbar input, .toolbar select { flex: 1 1 180px; }
+    .empty { text-align: center; color: var(--muted); padding: 24px; }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; padding: 8px; background: #fff; }
+      td { border: none; padding: 4px 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>دفتر رزرو دو اتاق</h1>
+      <div class="actions" style="margin:0;">
+        <button class="secondary" type="button" onclick="exportCSV()">خروجی اکسل (CSV)</button>
+        <button class="secondary" type="button" onclick="exportJSON()">بکاپ JSON</button>
+      </div>
+    </div>
 
+    <div class="stats">
+      <div class="stat">تعداد رزروها<strong id="statCount">0</strong></div>
+      <div class="stat">مجموع مبالغ (تومان)<strong id="statTotal">0</strong></div>
+      <div class="stat">مانده حساب (تومان)<strong id="statDue">0</strong></div>
+    </div>
+
+    <form class="card" id="bookingForm">
+      <div class="grid">
+        <div>
+          <label>اتاق</label>
+          <select id="room" required>
+            <option value="اتاق ۱">اتاق ۱</option>
+            <option value="اتاق ۲">اتاق ۲</option>
+          </select>
+        </div>
+        <div>
+          <label>نام مهمان</label>
+          <input id="guest" type="text" required placeholder="مثلاً علی رضایی" />
+        </div>
+        <div>
+          <label>شماره موبایل</label>
+          <input id="phone" type="tel" required placeholder="09120000000" />
+        </div>
+        <div>
+          <label>تاریخ ورود (شمسی یا میلادی)</label>
+          <input id="checkIn" type="text" required placeholder="1405/10/05" />
+        </div>
+        <div>
+          <label>تاریخ خروج</label>
+          <input id="checkOut" type="text" required placeholder="1405/10/07" />
+        </div>
+        <div>
+          <label>مبلغ کل (تومان)</label>
+          <input id="total" type="number" min="0" value="0" required />
+        </div>
+        <div>
+          <label>بیعانه (تومان)</label>
+          <input id="deposit" type="number" min="0" value="0" required />
+        </div>
+        <div>
+          <label>وضعیت</label>
+          <select id="status">
+            <option value="قطعی">قطعی</option>
+            <option value="موقت">موقت</option>
+            <option value="تحویل شده">تحویل شده</option>
+            <option value="تخلیه شده">تخلیه شده</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label>توضیحات</label>
+        <textarea id="notes" rows="2" placeholder="تعداد نفرات، ساعت ورود، کد ملی..."></textarea>
+      </div>
+      <div class="actions">
+        <button type="submit">ثبت رزرو</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <div class="toolbar">
+        <input id="search" type="text" placeholder="جستجو بر اساس نام یا موبایل..." oninput="render()" />
+        <select id="filterRoom" onchange="render()">
+          <option value="">همه اتاق‌ها</option>
+          <option value="اتاق ۱">اتاق ۱</option>
+          <option value="اتاق ۲">اتاق ۲</option>
+        </select>
+      </div>
+      <div id="tableWrap"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'room_bookings_simple_v1';
+    let bookings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('fa-IR');
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const total = Number(document.getElementById('total').value || 0);
+      const deposit = Number(document.getElementById('deposit').value || 0);
+      bookings.unshift({
+        id: Date.now(),
+        room: document.getElementById('room').value,
+        guest: document.getElementById('guest').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        checkIn: document.getElementById('checkIn').value.trim(),
+        checkOut: document.getElementById('checkOut').value.trim(),
+        total,
+        deposit,
+        due: Math.max(0, total - deposit),
+        status: document.getElementById('status').value,
+        notes: document.getElementById('notes').value.trim()
+      });
+      save();
+      this.reset();
+      document.getElementById('total').value = 0;
+      document.getElementById('deposit').value = 0;
+      render();
+    });
+
+    function removeBooking(id) {
+      bookings = bookings.filter(b => b.id !== id);
+      save();
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const roomFilter = document.getElementById('filterRoom').value;
+      const rows = bookings.filter(b => {
+        const matchRoom = !roomFilter || b.room === roomFilter;
+        const matchText = !q || b.guest.toLowerCase().includes(q) || b.phone.includes(q);
+        return matchRoom && matchText;
+      });
+
+      document.getElementById('statCount').textContent = fmt(rows.length);
+      document.getElementById('statTotal').textContent = fmt(rows.reduce((s, b) => s + b.total, 0));
+      document.getElementById('statDue').textContent = fmt(rows.reduce((s, b) => s + b.due, 0));
+
+      if (!rows.length) {
+        document.getElementById('tableWrap').innerHTML = '<div class="empty">رزروی ثبت نشده است.</div>';
+        return;
+      }
+
+      document.getElementById('tableWrap').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>اتاق</th>
+              <th>مهمان</th>
+              <th>تماس</th>
+              <th>تاریخ</th>
+              <th>مالی (تومان)</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(b => `
+              <tr>
+                <td>${b.room}</td>
+                <td><strong>${b.guest}</strong><br><small>${b.notes || ''}</small></td>
+                <td><a href="tel:${b.phone}">${b.phone}</a></td>
+                <td>${b.checkIn} تا ${b.checkOut}</td>
+                <td>کل: ${fmt(b.total)}<br>بیعانه: ${fmt(b.deposit)}<br>مانده: ${fmt(b.due)}</td>
+                <td>${b.status}</td>
+                <td><button class="danger" onclick="removeBooking(${b.id})">حذف</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'bookings-backup.json');
+    }
+
+    function exportCSV() {
+      const header = ['اتاق', 'مهمان', 'موبایل', 'ورود', 'خروج', 'مبلغ کل', 'بیعانه', 'مانده', 'وضعیت', 'توضیحات'];
+      const lines = [header.join(',')].concat(
+        bookings.map(b => [b.room, b.guest, b.phone, b.checkIn, b.checkOut, b.total, b.deposit, b.due, b.status, b.notes]
+          .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','))
+      );
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, 'bookings.csv');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    render();
+  </script>
+</body>
+</html>
