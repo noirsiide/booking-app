@@ -18,8 +18,6 @@
       --c-cognac-hi: #9b6b4b;
       --c-stone: #AEA7A3;
 
-      --glass-bg: rgba(54, 54, 54, 0.42);
-      --glass-bg-strong: rgba(36, 35, 35, 0.66);
       --glass-border: rgba(174, 167, 163, 0.24);
       --glass-shine: rgba(255, 255, 255, 0.14);
       --text: #f3f1ef;
@@ -32,6 +30,8 @@
       font-family: Tahoma, "Vazirmatn", system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
@@ -46,14 +46,9 @@
       overflow-x: hidden;
     }
 
-    /* Liquid blobs in background */
     .blob {
-      position: fixed;
-      border-radius: 999px;
-      filter: blur(56px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.45;
+      position: fixed; border-radius: 999px; filter: blur(56px);
+      pointer-events: none; z-index: 0; opacity: 0.45;
     }
     .blob-1 { width: 280px; height: 280px; background: var(--c-cognac); top: -70px; right: -60px; }
     .blob-2 { width: 240px; height: 240px; background: var(--c-52); bottom: 6%; left: -70px; }
@@ -71,46 +66,111 @@
     }
 
     .hero {
-      padding: 20px 22px;
-      margin-bottom: 14px;
-      background:
-        linear-gradient(135deg, rgba(121, 82, 56, 0.36) 0%, rgba(54, 54, 54, 0.56) 52%, rgba(36, 35, 35, 0.82) 100%);
+      padding: 18px 20px; margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(121, 82, 56, 0.36) 0%, rgba(54, 54, 54, 0.56) 52%, rgba(36, 35, 35, 0.82) 100%);
     }
     .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .hero h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.2px; }
-    .hero p { margin: 4px 0 0; font-size: 12.5px; color: var(--c-stone); }
+    .hero-brand { display: flex; align-items: center; gap: 12px; }
+    .hero h1 { margin: 0; font-size: 20px; font-weight: 800; }
+    .hero p { margin: 3px 0 0; font-size: 12px; color: var(--c-stone); }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+    .burger-btn {
+      width: 44px; height: 44px; border-radius: 14px;
+      border: 1px solid rgba(174, 167, 163, 0.32);
+      background: rgba(36, 35, 35, 0.65);
+      color: #fff; cursor: pointer;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      transition: transform .14s ease, border-color .18s ease, background .18s ease;
+    }
+    .burger-btn:hover { border-color: var(--c-cognac-hi); background: rgba(82, 82, 84, 0.7); }
+    .burger-btn:active { transform: scale(0.95); }
+    .burger-btn span { width: 18px; height: 2px; border-radius: 99px; background: var(--text); display: block; }
+
+    /* Hamburger Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity .22s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(340px, 88vw); z-index: 130;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      background: linear-gradient(170deg, rgba(54, 54, 54, 0.94), rgba(36, 35, 35, 0.98));
+      border-left: 1px solid var(--glass-border);
+      box-shadow: -20px 0 50px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      transform: translateX(102%); transition: transform .26s cubic-bezier(.22,.9,.36,1);
+      overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+    .drawer-head strong { font-size: 16px; }
+    .drawer-sec-title { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+    .nav-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid rgba(174, 167, 163, 0.24); border-radius: 12px;
+      padding: 8px 12px; font-size: 12.5px; font-weight: 700;
+      background: rgba(36, 35, 35, 0.65); color: var(--text); cursor: pointer;
+      transition: all .15s ease;
+    }
+    .chip:hover { border-color: rgba(174, 167, 163, 0.48); }
+    .chip.active {
+      background: linear-gradient(145deg, var(--c-cognac-hi), var(--c-cognac));
+      border-color: rgba(255, 255, 255, 0.28); color: #fff;
+    }
+    .drawer-links { display: flex; flex-direction: column; gap: 6px; }
+    .drawer-link {
+      text-align: right; width: 100%; border: 1px solid rgba(174, 167, 163, 0.16);
+      border-radius: 13px; padding: 10px 12px; background: rgba(36, 35, 35, 0.48);
+      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .drawer-link:hover { background: rgba(82, 82, 84, 0.55); }
+
+    .settings-box {
+      border: 1px solid rgba(174, 167, 163, 0.22);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(36, 35, 35, 0.55);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .room-edit-row {
+      display: flex; gap: 6px; align-items: center;
+    }
+    .room-color-dot {
+      width: 12px; height: 12px; border-radius: 99px; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .room-edit-row input {
+      flex: 1; min-width: 0;
+      border: 1px solid rgba(174, 167, 163, 0.24); border-radius: 11px;
+      padding: 8px 10px; font-size: 12.5px;
+      background: rgba(24, 23, 23, 0.78); color: var(--text); outline: none;
+    }
+    .room-edit-row input:focus { border-color: var(--c-cognac-hi); }
+
     .btn {
-      border: 1px solid rgba(174, 167, 163, 0.28);
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-      background: rgba(54, 54, 54, 0.55);
-      cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(174, 167, 163, 0.28); border-radius: 14px; padding: 10px 14px;
+      font-size: 12.5px; font-weight: 700; color: var(--text); background: rgba(54, 54, 54, 0.55);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       transition: transform .14s ease, background .18s ease, border-color .18s ease;
     }
     .btn:hover { border-color: rgba(174, 167, 163, 0.52); background: rgba(82, 82, 84, 0.65); }
     .btn:active { transform: scale(0.97); }
-
+    .btn-sm { padding: 7px 10px; font-size: 11.5px; border-radius: 11px; }
     .btn-cognac {
       background: linear-gradient(145deg, var(--c-cognac-hi), var(--c-cognac));
-      border-color: rgba(255, 255, 255, 0.22);
-      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22); color: #fff;
       box-shadow: 0 12px 26px -10px rgba(121, 82, 56, 0.85), inset 0 1px 0 rgba(255,255,255,0.25);
     }
-    .btn-cognac:hover { background: linear-gradient(145deg, #ab7856, #6b4730); }
     .btn-edit { background: rgba(174, 167, 163, 0.16); color: #e6e1de; padding: 7px 11px; font-size: 12px; }
     .btn-danger {
-      background: rgba(121, 82, 56, 0.22);
-      border-color: rgba(155, 107, 75, 0.45);
-      color: #f3c6a8;
-      padding: 7px 11px; font-size: 12px;
+      background: rgba(121, 82, 56, 0.22); border-color: rgba(155, 107, 75, 0.45);
+      color: #f3c6a8; padding: 7px 11px; font-size: 12px;
     }
 
     .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
@@ -128,20 +188,17 @@
     .panel { padding: 16px; }
     .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .panel-title h2 { margin: 0; font-size: 15px; font-weight: 800; }
-    .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
-    .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 99px; margin-left: 4px; vertical-align: middle; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 99px; }
 
     .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .cal-month { font-weight: 800; font-size: 14px; color: #f3f1ef; }
+    .cal-month { font-weight: 800; font-size: 14px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .dow { text-align: center; font-size: 11px; color: var(--c-95); font-weight: 700; padding: 4px 0; }
     .day {
-      min-height: 58px;
-      border-radius: 14px;
-      border: 1px solid rgba(174, 167, 163, 0.16);
-      background: rgba(36, 35, 35, 0.52);
-      padding: 6px 4px;
-      cursor: pointer;
+      min-height: 58px; border-radius: 14px; border: 1px solid rgba(174, 167, 163, 0.16);
+      background: rgba(36, 35, 35, 0.52); padding: 6px 4px; cursor: pointer;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
       transition: border-color .15s, transform .12s, background .15s;
     }
@@ -150,67 +207,83 @@
     .day.today { border-color: var(--c-cognac-hi); box-shadow: inset 0 0 0 1px rgba(155, 107, 75, 0.35); }
     .day.selected {
       background: linear-gradient(155deg, rgba(155, 107, 75, 0.85), rgba(121, 82, 56, 0.92));
-      border-color: rgba(255, 255, 255, 0.35);
-      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35); color: #fff;
       box-shadow: 0 10px 22px -10px rgba(121, 82, 56, 0.95);
     }
     .day-num { font-size: 12.5px; font-weight: 800; }
-    .bars { display: flex; gap: 3px; }
-    .bars span { width: 12px; height: 5px; border-radius: 99px; display: block; }
-    .b-r1 { background: var(--c-cognac-hi); }
-    .b-r2 { background: var(--c-stone); }
+    .bars { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
+    .bars span { width: 10px; height: 5px; border-radius: 99px; display: block; }
 
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field { display: flex; flex-direction: column; gap: 5px; position: relative; }
     .field.full { grid-column: 1 / -1; }
     .field label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
     .field input, .field select, .field textarea {
-      width: 100%;
-      border: 1px solid rgba(174, 167, 163, 0.22);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 13.5px;
-      background: rgba(36, 35, 35, 0.72);
-      color: var(--text);
-      outline: none;
-      transition: border-color .15s, box-shadow .15s;
+      width: 100%; border: 1px solid rgba(174, 167, 163, 0.22); border-radius: 14px;
+      padding: 10px 12px; font-size: 13.5px; background: rgba(36, 35, 35, 0.72);
+      color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s;
     }
+    .date-trigger { cursor: pointer; text-align: right; }
     .field input::placeholder, .field textarea::placeholder { color: rgba(174, 167, 163, 0.55); }
     .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--c-cognac-hi);
-      box-shadow: 0 0 0 3px rgba(121, 82, 56, 0.28);
+      border-color: var(--c-cognac-hi); box-shadow: 0 0 0 3px rgba(121, 82, 56, 0.28);
     }
+
+    .picker-backdrop {
+      position: fixed; inset: 0; z-index: 150;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .picker-backdrop.open { display: flex; }
+    .picker-card { width: min(370px, 100%); padding: 16px; }
+    .picker-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
+    .p-day {
+      height: 40px; border-radius: 11px; border: 1px solid rgba(174, 167, 163, 0.14);
+      background: rgba(36, 35, 35, 0.58); color: var(--text); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .p-day.empty { border-color: transparent; background: transparent; cursor: default; }
+    .p-day.busy { border-color: rgba(155, 107, 75, 0.55); background: rgba(121, 82, 56, 0.22); }
+    .p-day.picked { background: linear-gradient(145deg, var(--c-cognac-hi), var(--c-cognac)); color: #fff; border-color: #fff; }
+    .p-dot { width: 5px; height: 5px; border-radius: 99px; background: #f0ccb3; }
+
+    .alert-box {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+      background: rgba(121, 82, 56, 0.28); border: 1px solid rgba(243, 198, 168, 0.45);
+      color: #ffd8be; font-size: 12.5px; line-height: 1.6;
+    }
+    .alert-box.show { display: block; }
 
     .due-box {
       margin-top: 10px; padding: 10px 12px; border-radius: 14px;
-      background: rgba(36, 35, 35, 0.55);
-      border: 1px dashed rgba(174, 167, 163, 0.3);
+      background: rgba(36, 35, 35, 0.55); border: 1px dashed rgba(174, 167, 163, 0.3);
       display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
     }
     .due-box strong { color: #e2b494; font-size: 14px; }
     .form-footer { display: flex; gap: 8px; margin-top: 12px; }
     .form-footer .btn-cognac { flex: 1; }
 
+    .active-filters-bar {
+      display: none; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px;
+    }
+    .active-filters-bar.show { display: flex; }
+    .tag {
+      font-size: 11.5px; padding: 5px 10px; border-radius: 99px;
+      background: rgba(121, 82, 56, 0.34); border: 1px solid rgba(155, 107, 75, 0.5); color: #f6d5be;
+    }
+
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .filters input, .filters select {
-      border: 1px solid rgba(174, 167, 163, 0.22);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 13px;
-      background: rgba(36, 35, 35, 0.72);
-      color: var(--text);
-      flex: 1 1 170px;
-      outline: none;
+      border: 1px solid rgba(174, 167, 163, 0.22); border-radius: 14px; padding: 10px 12px;
+      font-size: 13px; background: rgba(36, 35, 35, 0.72); color: var(--text); flex: 1 1 170px; outline: none;
     }
 
     .cards-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
     .booking-card {
       background: linear-gradient(160deg, rgba(82, 82, 84, 0.3), rgba(36, 35, 35, 0.72));
-      border: 1px solid rgba(174, 167, 163, 0.2);
-      border-radius: 20px;
-      padding: 14px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.09);
-      display: flex; flex-direction: column; gap: 9px;
+      border: 1px solid rgba(174, 167, 163, 0.2); border-radius: 20px; padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.09); display: flex; flex-direction: column; gap: 9px;
     }
     .booking-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .guest-name { font-weight: 800; font-size: 14.5px; color: #fff; }
@@ -218,15 +291,11 @@
       font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px;
       background: rgba(121, 82, 56, 0.38); border: 1px solid rgba(155, 107, 75, 0.5); color: #f0ccb3;
     }
-    .room-pill.r2 {
-      background: rgba(174, 167, 163, 0.18); border-color: rgba(174, 167, 163, 0.35); color: #e6e1de;
-    }
     .meta-line { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; }
     .meta-line a { color: inherit; text-decoration: none; font-weight: 700; }
     .money-strip {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: rgba(36, 35, 35, 0.62);
-      border: 1px solid rgba(174, 167, 163, 0.14);
+      background: rgba(36, 35, 35, 0.62); border: 1px solid rgba(174, 167, 163, 0.14);
       border-radius: 14px; padding: 8px; text-align: center; font-size: 11.5px; color: var(--muted);
     }
     .money-strip strong { display: block; font-size: 12.5px; margin-top: 2px; color: #fff; }
@@ -238,17 +307,14 @@
 
     .empty-state {
       text-align: center; padding: 28px 14px; color: var(--muted);
-      border: 1px dashed rgba(174, 167, 163, 0.28); border-radius: 18px;
-      background: rgba(36, 35, 35, 0.42);
+      border: 1px dashed rgba(174, 167, 163, 0.28); border-radius: 18px; background: rgba(36, 35, 35, 0.42);
     }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(12px);
-      background: rgba(36, 35, 35, 0.92); color: #fff;
-      border: 1px solid rgba(174, 167, 163, 0.35);
-      backdrop-filter: blur(14px);
-      padding: 10px 16px; border-radius: 14px;
-      font-size: 12.5px; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 99;
+      background: rgba(36, 35, 35, 0.92); color: #fff; border: 1px solid rgba(174, 167, 163, 0.35);
+      backdrop-filter: blur(14px); padding: 10px 16px; border-radius: 14px;
+      font-size: 12.5px; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 200;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -264,12 +330,90 @@
   <div class="blob blob-1"></div>
   <div class="blob blob-2"></div>
 
+  <!-- Hamburger Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer" aria-label="منوی ناوبری">
+    <div class="drawer-head">
+      <strong>منوی دفتر رزرو</strong>
+      <button class="btn btn-sm" type="button" onclick="closeDrawer()">بستن</button>
+    </div>
+
+    <div>
+      <div class="drawer-sec-title">مشاهده به تفکیک اتاق</div>
+      <div class="nav-chips" id="drawerRoomChips"></div>
+    </div>
+
+    <div>
+      <div class="drawer-sec-title">مشاهده به تفکیک وضعیت</div>
+      <div class="nav-chips" id="drawerStatusChips">
+        <button class="chip active" data-status="" onclick="setDrawerFilter('status','')">همه</button>
+        <button class="chip" data-status="قطعی" onclick="setDrawerFilter('status','قطعی')">قطعی</button>
+        <button class="chip" data-status="موقت" onclick="setDrawerFilter('status','موقت')">موقت</button>
+        <button class="chip" data-status="تحویل شده" onclick="setDrawerFilter('status','تحویل شده')">تحویل شده</button>
+        <button class="chip" data-status="تخلیه شده" onclick="setDrawerFilter('status','تخلیه شده')">تخلیه شده</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-sec-title">مشاهده به تفکیک تاریخ</div>
+      <div class="nav-chips" id="drawerDateChips">
+        <button class="chip active" data-date-mode="all" onclick="setDateMode('all')">همه تاریخ‌ها</button>
+        <button class="chip" data-date-mode="today" onclick="setDateMode('today')">امروز</button>
+        <button class="chip" data-date-mode="month" onclick="setDateMode('month')">ماه جاری</button>
+        <button class="chip" data-date-mode="selected" onclick="setDateMode('selected')">روز انتخابی</button>
+      </div>
+    </div>
+
+    <!-- Settings: Room Names & Add Room -->
+    <div class="settings-box">
+      <div class="drawer-sec-title" style="margin:0;">تنظیمات اتاق‌ها</div>
+      <div id="roomSettingsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="room-edit-row" style="margin-top:4px;">
+        <input id="newRoomInput" type="text" placeholder="نام اتاق جدید (مثلاً سوئیت VIP)..." />
+        <button class="btn btn-cognac btn-sm" type="button" onclick="addRoom()">افزودن</button>
+      </div>
+    </div>
+
+    <div class="drawer-links">
+      <div class="drawer-sec-title">پرش سریع</div>
+      <button class="drawer-link" type="button" onclick="jumpTo('#calendarSection')">تقویم اشغال اتاق‌ها</button>
+      <button class="drawer-link" type="button" onclick="jumpTo('#bookingForm')">فرم ثبت / ویرایش رزرو</button>
+      <button class="drawer-link" type="button" onclick="jumpTo('#listSection')">لیست رزروها</button>
+      <button class="drawer-link" type="button" onclick="resetAllFilters()">پاک کردن همه فیلترها</button>
+    </div>
+  </aside>
+
+  <!-- Calendar Date Picker Modal -->
+  <div class="picker-backdrop" id="pickerBackdrop" onclick="if(event.target===this)closePicker()">
+    <div class="glass picker-card">
+      <div class="panel-title">
+        <h2 id="pickerTitle">انتخاب تاریخ</h2>
+        <button class="btn btn-sm" type="button" onclick="pickToday()">امروز</button>
+      </div>
+      <div class="cal-nav">
+        <button class="btn btn-sm" type="button" onclick="shiftPickerMonth(-1)">قبلی</button>
+        <div class="cal-month" id="pickerMonthLabel"></div>
+        <button class="btn btn-sm" type="button" onclick="shiftPickerMonth(1)">بعدی</button>
+      </div>
+      <div class="cal-grid" id="pickerDow"></div>
+      <div class="picker-grid" id="pickerDays"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn" style="flex:1;" type="button" onclick="closePicker()">بستن</button>
+      </div>
+    </div>
+  </div>
+
   <div class="wrap">
     <section class="glass hero">
       <div class="hero-top">
-        <div>
-          <h1>دفتر رزرو اتاق‌ها</h1>
-          <p>مدیریت اتاق ۱ و ۲ · تقویم شمسی · حساب بیعانه و بکاپ</p>
+        <div class="hero-brand">
+          <button class="burger-btn" type="button" aria-label="باز کردن منو" onclick="openDrawer()">
+            <span></span><span></span><span></span>
+          </button>
+          <div>
+            <h1>دفتر رزرو اتاق‌ها</h1>
+            <p>کلندر شمسی · منوی تفکیک و تنظیمات اتاق · ضدتداخل</p>
+          </div>
         </div>
         <div class="hero-actions">
           <button class="btn" type="button" onclick="exportCSV()">اکسل CSV</button>
@@ -296,18 +440,15 @@
     </section>
 
     <div class="layout">
-      <section class="glass panel">
+      <section class="glass panel" id="calendarSection">
         <div class="panel-title">
           <h2>تقویم اشغال اتاق‌ها</h2>
-          <div class="legend">
-            <span><i class="b-r1"></i>اتاق ۱</span>
-            <span><i class="b-r2"></i>اتاق ۲</span>
-          </div>
+          <div class="legend" id="calLegend"></div>
         </div>
         <div class="cal-nav">
-          <button class="btn" type="button" onclick="shiftMonth(-1)">قبلی</button>
+          <button class="btn btn-sm" type="button" onclick="shiftMonth(-1)">قبلی</button>
           <div class="cal-month" id="calTitle"></div>
-          <button class="btn" type="button" onclick="shiftMonth(1)">بعدی</button>
+          <button class="btn btn-sm" type="button" onclick="shiftMonth(1)">بعدی</button>
         </div>
         <div class="cal-grid" id="calDow"></div>
         <div class="cal-grid" id="calDays" style="margin-top:6px;"></div>
@@ -316,16 +457,13 @@
       <form class="glass panel" id="bookingForm">
         <div class="panel-title">
           <h2 id="formTitle">ثبت رزرو جدید</h2>
-          <button class="btn" type="button" id="cancelBtn" style="display:none;padding:6px 10px;font-size:12px;" onclick="resetForm()">انصراف</button>
+          <button class="btn btn-sm" type="button" id="cancelBtn" style="display:none;" onclick="resetForm()">انصراف</button>
         </div>
         <input type="hidden" id="editId" />
         <div class="form-grid">
           <div class="field">
             <label>اتاق</label>
-            <select id="room" required>
-              <option value="اتاق ۱">اتاق ۱</option>
-              <option value="اتاق ۲">اتاق ۲</option>
-            </select>
+            <select id="room" required onchange="checkConflictLive()"></select>
           </div>
           <div class="field">
             <label>وضعیت</label>
@@ -345,12 +483,12 @@
             <input id="phone" type="tel" required placeholder="09120000000" />
           </div>
           <div class="field">
-            <label>تاریخ ورود</label>
-            <input id="checkIn" type="text" required placeholder="1405/10/05" />
+            <label>تاریخ ورود (کلندری)</label>
+            <input id="checkIn" class="date-trigger" type="text" readonly required placeholder="انتخاب از تقویم..." onclick="openPicker('checkIn')" />
           </div>
           <div class="field">
-            <label>تاریخ خروج</label>
-            <input id="checkOut" type="text" required placeholder="1405/10/07" />
+            <label>تاریخ خروج (کلندری)</label>
+            <input id="checkOut" class="date-trigger" type="text" readonly required placeholder="انتخاب از تقویم..." onclick="openPicker('checkOut')" />
           </div>
           <div class="field">
             <label>مبلغ کل (تومان)</label>
@@ -365,6 +503,7 @@
             <textarea id="notes" rows="2" placeholder="تعداد نفرات، ساعت تحویل، یادداشت..."></textarea>
           </div>
         </div>
+        <div class="alert-box" id="conflictAlert"></div>
         <div class="due-box">
           <span>مانده حساب محاسبه‌شده</span>
           <strong id="liveDue">۰ تومان</strong>
@@ -375,19 +514,16 @@
       </form>
     </div>
 
-    <section class="glass panel">
+    <section class="glass panel" id="listSection">
       <div class="panel-title">
         <h2>لیست رزروها</h2>
-        <button class="btn" type="button" id="clearDayBtn" style="display:none;padding:6px 10px;font-size:12px;" onclick="clearSelectedDate()">حذف فیلتر روز</button>
+        <button class="btn btn-sm" type="button" id="clearFiltersBtn" style="display:none;" onclick="resetAllFilters()">پاک کردن فیلترها</button>
       </div>
+      <div class="active-filters-bar" id="activeFiltersBar"></div>
       <div class="filters">
         <input id="search" type="text" placeholder="جستجو نام، موبایل یا تاریخ..." oninput="render()" />
-        <select id="filterRoom" onchange="render()">
-          <option value="">همه اتاق‌ها</option>
-          <option value="اتاق ۱">اتاق ۱</option>
-          <option value="اتاق ۲">اتاق ۲</option>
-        </select>
-        <select id="filterStatus" onchange="render()">
+        <select id="filterRoom" onchange="syncChipsFromSelects(); render()"></select>
+        <select id="filterStatus" onchange="syncChipsFromSelects(); render()">
           <option value="">همه وضعیت‌ها</option>
           <option value="قطعی">قطعی</option>
           <option value="موقت">موقت</option>
@@ -402,20 +538,47 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY = 'room_bookings_liquid_v4';
+    const KEY = 'room_bookings_liquid_v7';
+    const ROOMS_KEY = 'room_bookings_rooms_v1';
+    const COLORS = ['#9b6b4b', '#AEA7A3', '#959595', '#c08552', '#7c9885'];
+    const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+
+    let rooms = [];
+    try { rooms = JSON.parse(localStorage.getItem(ROOMS_KEY) || 'null'); } catch { rooms = null; }
+    if (!Array.isArray(rooms) || !rooms.length) {
+      rooms = [
+        { id: 'r1', name: 'اتاق ۱', color: COLORS[0] },
+        { id: 'r2', name: 'اتاق ۲', color: COLORS[1] }
+      ];
+    }
+
     let bookings = [];
     try { bookings = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { bookings = []; }
 
     const today = getPersianParts(new Date());
-    let viewYear = today.year, viewMonth = today.month, selectedDate = '';
+    const todayStr = `${today.year}/${pad2(today.month)}/${pad2(today.day)}`;
+    let viewYear = today.year, viewMonth = today.month;
+    let pickerYear = today.year, pickerMonth = today.month, pickerTarget = 'checkIn';
+    let selectedDate = '';
+    let dateMode = 'all';
 
     function toEn(s) {
       return String(s || '')
         .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
         .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
     }
-    const pad2 = n => String(n).padStart(2, '0');
-    const fmt = n => Number(n || 0).toLocaleString('fa-IR');
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function fmt(n) { return Number(n || 0).toLocaleString('fa-IR'); }
+
+    function normalizeDate(raw) {
+      const clean = toEn(raw).trim().replace(/[-.]/g, '/');
+      const m = clean.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+      if (!m) return null;
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+      return `${y}/${pad2(mo)}/${pad2(d)}`;
+    }
+    function dateToNum(norm) { return Number(norm.replace(/\//g, '')); }
 
     function getPersianParts(date) {
       const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date);
@@ -442,15 +605,235 @@
       return new Date(gy, gm - 1, rem);
     }
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), 2100);
+    function daysInJalaliMonth(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return ((jalaliToGregorian(jy + 1, 1, 1) - jalaliToGregorian(jy, 1, 1)) / 86400000 === 366 ? 30 : 29);
     }
 
-    function save() { localStorage.setItem(KEY, JSON.stringify(bookings)); }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function saveRooms() { localStorage.setItem(ROOMS_KEY, JSON.stringify(rooms)); }
+    function save() {
+      bookings.sort((a, b) => dateToNum(normalizeDate(a.checkIn) || '9999/99/99') - dateToNum(normalizeDate(b.checkIn) || '9999/99/99'));
+      localStorage.setItem(KEY, JSON.stringify(bookings));
+    }
+
+    function getRoomObj(name) {
+      return rooms.find(r => r.name === name) || { id: 'x', name, color: COLORS[0] };
+    }
+
+    /* Room Settings */
+    function renderRoomUI() {
+      const prevFormVal = document.getElementById('room').value;
+      const prevFilterVal = document.getElementById('filterRoom').value;
+
+      document.getElementById('room').innerHTML = rooms.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('');
+      if (rooms.some(r => r.name === prevFormVal)) document.getElementById('room').value = prevFormVal;
+
+      document.getElementById('filterRoom').innerHTML =
+        `<option value="">همه اتاق‌ها</option>` +
+        rooms.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('');
+      if (rooms.some(r => r.name === prevFilterVal)) document.getElementById('filterRoom').value = prevFilterVal;
+      else document.getElementById('filterRoom').value = '';
+
+      document.getElementById('drawerRoomChips').innerHTML =
+        `<button class="chip" data-room="" onclick="setDrawerFilter('room','')">همه اتاق‌ها</button>` +
+        rooms.map(r => `<button class="chip" data-room="${esc(r.name)}" onclick="setDrawerFilter('room','${escJs(r.name)}')">${esc(r.name)}</button>`).join('');
+
+      document.getElementById('calLegend').innerHTML = rooms.map(r =>
+        `<span><i style="background:${r.color}"></i>${esc(r.name)}</span>`
+      ).join('');
+
+      document.getElementById('roomSettingsList').innerHTML = rooms.map((r, idx) => `
+        <div class="room-edit-row">
+          <span class="room-color-dot" style="background:${r.color}"></span>
+          <input type="text" value="${esc(r.name)}" onchange="renameRoom('${r.id}', this.value)" />
+          ${rooms.length > 2 ? `<button class="btn btn-danger btn-sm" type="button" onclick="removeRoom('${r.id}')">×</button>` : ''}
+        </div>
+      `).join('');
+
+      syncChipsFromSelects();
+    }
+
+    function renameRoom(id, newName) {
+      const clean = String(newName || '').trim();
+      const target = rooms.find(r => r.id === id);
+      if (!target || !clean) { renderRoomUI(); return; }
+      if (rooms.some(r => r.id !== id && r.name === clean)) {
+        toast('این نام اتاق تکراری است');
+        renderRoomUI();
+        return;
+      }
+      const oldName = target.name;
+      target.name = clean;
+      bookings.forEach(b => { if (b.room === oldName) b.room = clean; });
+      saveRooms(); save();
+      renderRoomUI(); renderCalendar(); render();
+      toast('نام اتاق بروزرسانی شد');
+    }
+
+    function addRoom() {
+      const inp = document.getElementById('newRoomInput');
+      const clean = inp.value.trim();
+      if (!clean) return;
+      if (rooms.some(r => r.name === clean)) { toast('این اتاق قبلاً وجود دارد'); return; }
+      rooms.push({ id: 'r_' + Date.now(), name: clean, color: COLORS[rooms.length % COLORS.length] });
+      inp.value = '';
+      saveRooms();
+      renderRoomUI(); renderCalendar();
+      toast('اتاق جدید اضافه شد');
+    }
+
+    function removeRoom(id) {
+      const target = rooms.find(r => r.id === id);
+      if (!target || rooms.length <= 2) return;
+      const hasActive = bookings.some(b => b.room === target.name && b.status !== 'تخلیه شده');
+      if (hasActive) { toast('ابتدا رزروهای فعال این اتاق را تخلیه یا منتقل کنید'); return; }
+      rooms = rooms.filter(r => r.id !== id);
+      saveRooms();
+      renderRoomUI(); renderCalendar(); render();
+      toast('اتاق حذف شد');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function escJs(s) {
+      return String(s || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    }
+
+    /* Drawer controls */
+    function openDrawer() {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+    function jumpTo(selector) {
+      closeDrawer();
+      const el = document.querySelector(selector);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function setDrawerFilter(type, value) {
+      if (type === 'room') document.getElementById('filterRoom').value = value;
+      if (type === 'status') document.getElementById('filterStatus').value = value;
+      syncChipsFromSelects();
+      render(); closeDrawer(); jumpTo('#listSection');
+    }
+    function setDateMode(mode) {
+      dateMode = mode;
+      if (mode === 'selected' && !selectedDate) selectedDate = todayStr;
+      syncDateChips(); renderCalendar(); render(); closeDrawer(); jumpTo('#listSection');
+    }
+    function syncDateChips() {
+      document.querySelectorAll('#drawerDateChips .chip').forEach(c => c.classList.toggle('active', c.dataset.dateMode === dateMode));
+    }
+    function syncChipsFromSelects() {
+      const r = document.getElementById('filterRoom').value;
+      const s = document.getElementById('filterStatus').value;
+      document.querySelectorAll('#drawerRoomChips .chip').forEach(c => c.classList.toggle('active', c.dataset.room === r));
+      document.querySelectorAll('#drawerStatusChips .chip').forEach(c => c.classList.toggle('active', c.dataset.status === s));
+    }
+    function resetAllFilters() {
+      document.getElementById('search').value = '';
+      document.getElementById('filterRoom').value = '';
+      document.getElementById('filterStatus').value = '';
+      selectedDate = ''; dateMode = 'all';
+      syncChipsFromSelects(); syncDateChips(); renderCalendar(); render(); closeDrawer();
+    }
+
+    /* Date Picker Popover */
+    function openPicker(targetId) {
+      pickerTarget = targetId;
+      const existing = normalizeDate(document.getElementById(targetId).value);
+      if (existing) { const [y, m] = existing.split('/').map(Number); pickerYear = y; pickerMonth = m; }
+      else { pickerYear = viewYear; pickerMonth = viewMonth; }
+      document.getElementById('pickerTitle').textContent = targetId === 'checkIn' ? 'انتخاب تاریخ ورود' : 'انتخاب تاریخ خروج';
+      renderPicker();
+      document.getElementById('pickerBackdrop').classList.add('open');
+    }
+    function closePicker() { document.getElementById('pickerBackdrop').classList.remove('open'); }
+    function shiftPickerMonth(delta) {
+      pickerMonth += delta;
+      if (pickerMonth > 12) { pickerMonth = 1; pickerYear++; }
+      if (pickerMonth < 1) { pickerMonth = 12; pickerYear--; }
+      renderPicker();
+    }
+    function pickToday() { applyPickedDate(todayStr); }
+    function applyPickedDate(key) {
+      document.getElementById(pickerTarget).value = key;
+      if (pickerTarget === 'checkIn') {
+        const outEl = document.getElementById('checkOut');
+        const outNorm = normalizeDate(outEl.value);
+        if (!outNorm || dateToNum(outNorm) < dateToNum(key)) outEl.value = key;
+      }
+      closePicker(); checkConflictLive();
+    }
+    function renderPicker() {
+      document.getElementById('pickerMonthLabel').textContent = `${MONTHS[pickerMonth - 1]} ${pickerYear}`;
+      document.getElementById('pickerDow').innerHTML = ['ش','ی','د','س','چ','پ','ج'].map(d => `<div class="dow">${d}</div>`).join('');
+      const totalDays = daysInJalaliMonth(pickerYear, pickerMonth);
+      const offset = (jalaliToGregorian(pickerYear, pickerMonth, 1).getDay() + 1) % 7;
+      const room = document.getElementById('room').value;
+      const editId = document.getElementById('editId').value ? Number(document.getElementById('editId').value) : null;
+      const pickedNorm = normalizeDate(document.getElementById(pickerTarget).value);
+
+      let html = '';
+      for (let i = 0; i < offset; i++) html += '<div class="p-day empty"></div>';
+      for (let d = 1; d <= totalDays; d++) {
+        const key = `${pickerYear}/${pad2(pickerMonth)}/${pad2(d)}`;
+        const kNum = dateToNum(key);
+        const busy = bookings.some(b => {
+          if (b.status === 'تخلیه شده' || b.room !== room) return false;
+          if (editId !== null && b.id === editId) return false;
+          const bIn = normalizeDate(b.checkIn), bOut = normalizeDate(b.checkOut);
+          return bIn && bOut && dateToNum(bIn) <= kNum && dateToNum(bOut) >= kNum;
+        });
+        const isPicked = pickedNorm === key;
+        html += `<button type="button" class="p-day ${busy ? 'busy' : ''} ${isPicked ? 'picked' : ''}" onclick="applyPickedDate('${key}')">${fmt(d)}${busy ? '<span class="p-dot"></span>' : ''}</button>`;
+      }
+      document.getElementById('pickerDays').innerHTML = html;
+    }
+
+    /* Conflict Logic */
+    function findConflict(room, checkInRaw, checkOutRaw, ignoreId = null) {
+      const inNorm = normalizeDate(checkInRaw);
+      const outNorm = normalizeDate(checkOutRaw);
+      if (!inNorm || !outNorm) return { error: 'لطفاً تاریخ ورود و خروج را از تقویم انتخاب کنید.' };
+      const inN = dateToNum(inNorm), outN = dateToNum(outNorm);
+      if (outN < inN) return { error: 'تاریخ خروج نمی‌تواند قبل از تاریخ ورود باشد.' };
+
+      const clash = bookings.find(b => {
+        if (b.status === 'تخلیه شده') return false;
+        if (ignoreId !== null && b.id === ignoreId) return false;
+        if (b.room !== room) return false;
+        const bIn = normalizeDate(b.checkIn), bOut = normalizeDate(b.checkOut);
+        if (!bIn || !bOut) return false;
+        return inN <= dateToNum(bOut) && outN >= dateToNum(bIn);
+      });
+      if (clash) return { error: `تداخل با رزرو «${clash.guest}» در ${room} (${clash.checkIn} تا ${clash.checkOut}).` };
+      return { ok: true, inNorm, outNorm };
+    }
+
+    function checkConflictLive() {
+      const alertEl = document.getElementById('conflictAlert');
+      const room = document.getElementById('room').value;
+      const inVal = document.getElementById('checkIn').value.trim();
+      const outVal = document.getElementById('checkOut').value.trim();
+      const editId = document.getElementById('editId').value ? Number(document.getElementById('editId').value) : null;
+      if (!inVal || !outVal) { alertEl.classList.remove('show'); return; }
+      const res = findConflict(room, inVal, outVal, editId);
+      if (res.error) { alertEl.textContent = res.error; alertEl.classList.add('show'); }
+      else { alertEl.classList.remove('show'); }
+    }
 
     function updateLiveDue() {
       const t = Math.max(0, Number(document.getElementById('total').value || 0));
@@ -466,78 +849,87 @@
     }
 
     function renderCalendar() {
-      const months = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-      document.getElementById('calTitle').textContent = `${months[viewMonth - 1]} ${viewYear}`;
+      document.getElementById('calTitle').textContent = `${MONTHS[viewMonth - 1]} ${viewYear}`;
       document.getElementById('calDow').innerHTML = ['ش','ی','د','س','چ','پ','ج'].map(d => `<div class="dow">${d}</div>`).join('');
-
-      const daysInMonth = viewMonth <= 6 ? 31 : viewMonth <= 11 ? 30 :
-        ((jalaliToGregorian(viewYear + 1, 1, 1) - jalaliToGregorian(viewYear, 1, 1)) / 86400000 === 366 ? 30 : 29);
+      const totalDays = daysInJalaliMonth(viewYear, viewMonth);
       const offset = (jalaliToGregorian(viewYear, viewMonth, 1).getDay() + 1) % 7;
 
       let html = '';
       for (let i = 0; i < offset; i++) html += '<div class="day empty"></div>';
-      for (let d = 1; d <= daysInMonth; d++) {
+      for (let d = 1; d <= totalDays; d++) {
         const key = `${viewYear}/${pad2(viewMonth)}/${pad2(d)}`;
-        const isToday = viewYear === today.year && viewMonth === today.month && d === today.day;
-        const isSel = selectedDate === key;
-        const items = bookings.filter(b => toEn(b.checkIn) <= key && toEn(b.checkOut) >= key);
-        const r1 = items.some(b => b.room === 'اتاق ۱');
-        const r2 = items.some(b => b.room === 'اتاق ۲');
+        const kNum = dateToNum(key);
+        const isToday = key === todayStr;
+        const isSel = dateMode === 'selected' && selectedDate === key;
+        const items = bookings.filter(b => {
+          if (b.status === 'تخلیه شده') return false;
+          const bIn = normalizeDate(b.checkIn), bOut = normalizeDate(b.checkOut);
+          return bIn && bOut && dateToNum(bIn) <= kNum && dateToNum(bOut) >= kNum;
+        });
+        const bars = rooms
+          .filter(r => items.some(b => b.room === r.name))
+          .map(r => `<span style="background:${r.color}"></span>`).join('');
         html += `
           <div class="day ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" onclick="toggleDate('${key}')">
             <span class="day-num">${fmt(d)}</span>
-            <div class="bars">${r1 ? '<span class="b-r1"></span>' : ''}${r2 ? '<span class="b-r2"></span>' : ''}</div>
+            <div class="bars">${bars}</div>
           </div>`;
       }
       document.getElementById('calDays').innerHTML = html;
     }
 
     function toggleDate(key) {
-      selectedDate = selectedDate === key ? '' : key;
-      document.getElementById('clearDayBtn').style.display = selectedDate ? '' : 'none';
-      if (selectedDate && !document.getElementById('editId').value) document.getElementById('checkIn').value = key;
-      renderCalendar();
-      render();
-    }
-
-    function clearSelectedDate() {
-      selectedDate = '';
-      document.getElementById('clearDayBtn').style.display = 'none';
-      renderCalendar();
-      render();
+      if (dateMode === 'selected' && selectedDate === key) { selectedDate = ''; dateMode = 'all'; }
+      else {
+        selectedDate = key; dateMode = 'selected';
+        if (!document.getElementById('editId').value) {
+          document.getElementById('checkIn').value = key;
+          if (!document.getElementById('checkOut').value) document.getElementById('checkOut').value = key;
+          checkConflictLive();
+        }
+      }
+      syncDateChips(); renderCalendar(); render();
     }
 
     document.getElementById('bookingForm').addEventListener('submit', e => {
       e.preventDefault();
-      const editId = document.getElementById('editId').value;
+      const editId = document.getElementById('editId').value ? Number(document.getElementById('editId').value) : null;
+      const room = document.getElementById('room').value;
+      const checkInRaw = document.getElementById('checkIn').value.trim();
+      const checkOutRaw = document.getElementById('checkOut').value.trim();
+
+      const conflict = findConflict(room, checkInRaw, checkOutRaw, editId);
+      const alertEl = document.getElementById('conflictAlert');
+      if (conflict.error) {
+        alertEl.textContent = conflict.error; alertEl.classList.add('show');
+        toast('امکان ثبت تداخلی وجود ندارد'); return;
+      }
+      alertEl.classList.remove('show');
+
       const entry = {
-        id: editId ? Number(editId) : Date.now(),
-        room: document.getElementById('room').value,
+        id: editId || Date.now(),
+        room,
         status: document.getElementById('status').value,
         guest: document.getElementById('guest').value.trim(),
         phone: toEn(document.getElementById('phone').value.trim()),
-        checkIn: toEn(document.getElementById('checkIn').value.trim()),
-        checkOut: toEn(document.getElementById('checkOut').value.trim()),
+        checkIn: conflict.inNorm,
+        checkOut: conflict.outNorm,
         total: Math.max(0, Number(document.getElementById('total').value || 0)),
         deposit: Math.max(0, Number(document.getElementById('deposit').value || 0)),
         notes: document.getElementById('notes').value.trim()
       };
-      if (editId) {
-        bookings = bookings.map(b => b.id === entry.id ? entry : b);
-        toast('رزرو بروزرسانی شد');
-      } else {
-        bookings.unshift(entry);
-        toast('رزرو جدید ثبت شد');
-      }
-      save();
-      resetForm();
-      renderCalendar();
-      render();
+      if (editId) { bookings = bookings.map(b => b.id === entry.id ? entry : b); toast('رزرو بروزرسانی شد'); }
+      else { bookings.push(entry); toast('رزرو جدید ثبت شد'); }
+      save(); resetForm(); renderCalendar(); render();
     });
 
     function editBooking(id) {
       const b = bookings.find(x => x.id === id);
       if (!b) return;
+      if (!rooms.some(r => r.name === b.room)) {
+        rooms.push({ id: 'r_' + Date.now(), name: b.room, color: COLORS[rooms.length % COLORS.length] });
+        saveRooms(); renderRoomUI();
+      }
       document.getElementById('editId').value = b.id;
       document.getElementById('room').value = b.room;
       document.getElementById('status').value = b.status;
@@ -551,8 +943,7 @@
       document.getElementById('formTitle').textContent = 'ویرایش رزرو';
       document.getElementById('submitBtn').textContent = 'ذخیره تغییرات';
       document.getElementById('cancelBtn').style.display = '';
-      updateLiveDue();
-      window.scrollTo({ top: document.getElementById('bookingForm').offsetTop - 16, behavior: 'smooth' });
+      updateLiveDue(); checkConflictLive(); jumpTo('#bookingForm');
     }
 
     function resetForm() {
@@ -563,15 +954,13 @@
       document.getElementById('formTitle').textContent = 'ثبت رزرو جدید';
       document.getElementById('submitBtn').textContent = 'ثبت رزرو';
       document.getElementById('cancelBtn').style.display = 'none';
+      document.getElementById('conflictAlert').classList.remove('show');
       updateLiveDue();
     }
 
     function removeBooking(id) {
       bookings = bookings.filter(b => b.id !== id);
-      save();
-      toast('رزرو حذف شد');
-      renderCalendar();
-      render();
+      save(); toast('رزرو حذف شد'); renderCalendar(); render();
     }
 
     function statusClass(s) {
@@ -580,15 +969,44 @@
       return 's-done';
     }
 
+    function renderActiveTags() {
+      const bar = document.getElementById('activeFiltersBar');
+      const r = document.getElementById('filterRoom').value;
+      const s = document.getElementById('filterStatus').value;
+      const tags = [];
+      if (r) tags.push(`اتاق: ${r}`);
+      if (s) tags.push(`وضعیت: ${s}`);
+      if (dateMode === 'today') tags.push(`تاریخ: امروز (${todayStr})`);
+      if (dateMode === 'month') tags.push(`بازه: ${MONTHS[viewMonth - 1]} ${viewYear}`);
+      if (dateMode === 'selected' && selectedDate) tags.push(`روز: ${selectedDate}`);
+
+      document.getElementById('clearFiltersBtn').style.display = tags.length ? '' : 'none';
+      bar.classList.toggle('show', tags.length > 0);
+      bar.innerHTML = tags.map(t => `<span class="tag">${esc(t)}</span>`).join('');
+    }
+
     function render() {
+      renderActiveTags();
       const q = toEn(document.getElementById('search').value.trim().toLowerCase());
       const roomF = document.getElementById('filterRoom').value;
       const statusF = document.getElementById('filterStatus').value;
+      const monthPrefix = `${viewYear}/${pad2(viewMonth)}/`;
 
       const list = bookings.filter(b => {
         if (roomF && b.room !== roomF) return false;
         if (statusF && b.status !== statusF) return false;
-        if (selectedDate && !(toEn(b.checkIn) <= selectedDate && toEn(b.checkOut) >= selectedDate)) return false;
+
+        const bIn = normalizeDate(b.checkIn), bOut = normalizeDate(b.checkOut);
+        if (dateMode === 'today') {
+          const tNum = dateToNum(todayStr);
+          if (!bIn || !bOut || !(dateToNum(bIn) <= tNum && dateToNum(bOut) >= tNum)) return false;
+        } else if (dateMode === 'month') {
+          if (!bIn || !bOut || !(bIn.startsWith(monthPrefix) || bOut.startsWith(monthPrefix))) return false;
+        } else if (dateMode === 'selected' && selectedDate) {
+          const sNum = dateToNum(selectedDate);
+          if (!bIn || !bOut || !(dateToNum(bIn) <= sNum && dateToNum(bOut) >= sNum)) return false;
+        }
+
         if (q && !(b.guest.toLowerCase().includes(q) || toEn(b.phone).includes(q) || toEn(b.checkIn).includes(q))) return false;
         return true;
       });
@@ -607,26 +1025,27 @@
 
       wrap.innerHTML = list.map(b => {
         const due = Math.max(0, Number(b.total || 0) - Number(b.deposit || 0));
+        const rm = getRoomObj(b.room);
         return `
           <article class="booking-card">
             <div class="booking-top">
               <div>
-                <div class="guest-name">${b.guest}</div>
+                <div class="guest-name">${esc(b.guest)}</div>
                 <div class="meta-line">
-                  <a href="tel:${b.phone}">${b.phone}</a>
-                  <span>${b.checkIn} ← ${b.checkOut}</span>
+                  <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>
+                  <span>${esc(b.checkIn)} ← ${esc(b.checkOut)}</span>
                 </div>
               </div>
-              <span class="room-pill ${b.room === 'اتاق ۲' ? 'r2' : ''}">${b.room}</span>
+              <span class="room-pill" style="border-color:${rm.color}88">${esc(b.room)}</span>
             </div>
-            ${b.notes ? `<div style="font-size:12px;color:#d8d3cf;">${b.notes}</div>` : ''}
+            ${b.notes ? `<div style="font-size:12px;color:#d8d3cf;">${esc(b.notes)}</div>` : ''}
             <div class="money-strip">
               <div><span>کل</span><strong>${fmt(b.total)}</strong></div>
               <div><span>بیعانه</span><strong>${fmt(b.deposit)}</strong></div>
               <div><span>مانده</span><strong>${fmt(due)}</strong></div>
             </div>
             <div class="booking-bottom">
-              <span class="status ${statusClass(b.status)}">${b.status}</span>
+              <span class="status ${statusClass(b.status)}">${esc(b.status)}</span>
               <div style="display:flex;gap:6px;">
                 <button class="btn btn-edit" type="button" onclick="editBooking(${b.id})">ویرایش</button>
                 <button class="btn btn-danger" type="button" onclick="removeBooking(${b.id})">حذف</button>
@@ -638,7 +1057,7 @@
     }
 
     function exportJSON() {
-      download(new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' }), 'bookings-backup.json');
+      download(new Blob([JSON.stringify({ rooms, bookings }, null, 2)], { type: 'application/json' }), 'bookings-backup.json');
     }
     function exportCSV() {
       const cols = ['اتاق','مهمان','موبایل','ورود','خروج','کل','بیعانه','مانده','وضعیت','توضیحات'];
@@ -653,8 +1072,13 @@
       r.onload = () => {
         try {
           const data = JSON.parse(r.result);
-          if (!Array.isArray(data)) throw 0;
-          bookings = data; save(); renderCalendar(); render(); toast('بکاپ بازیابی شد');
+          if (Array.isArray(data)) {
+            bookings = data;
+          } else if (data && Array.isArray(data.bookings)) {
+            bookings = data.bookings;
+            if (Array.isArray(data.rooms) && data.rooms.length) { rooms = data.rooms; saveRooms(); }
+          } else throw 0;
+          save(); renderRoomUI(); renderCalendar(); render(); toast('بکاپ بازیابی شد');
         } catch { toast('فایل بکاپ نامعتبر است'); }
       };
       r.readAsText(f);
@@ -664,9 +1088,10 @@
       const u = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = u; a.download = name; a.click();
-      URL.revokeObjectURL(u);
+      URL.revokeObjectURL(url);
     }
 
+    renderRoomUI();
     updateLiveDue();
     renderCalendar();
     render();
